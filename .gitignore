@@ -9,3 +9,4 @@ application-secret.properties
 .DS_Store
 Thumbs.db
 nbproject/nbactions.xml
+nbactions.xml
