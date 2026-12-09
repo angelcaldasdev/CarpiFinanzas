@@ -1,0 +1,11 @@
+HELP.md
+target/
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+datos/
+*.log
+.env
+application-secret.properties
+.DS_Store
+Thumbs.db
+nbproject/nbactions.xml

@@ -1,0 +1,39 @@
+package com.carpifinanzas.repositorio;
+
+import com.carpifinanzas.modelo.Movimiento;
+import com.carpifinanzas.modelo.TipoMovimiento;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface MovimientoRepositorio extends JpaRepository<Movimiento, Long> {
+
+    /** Suma los montos de un tipo (INGRESO o GASTO) de una persona en un rango de fechas. Puede devolver null. */
+    @Query("SELECT SUM(m.monto) FROM Movimiento m "
+            + "WHERE m.telefono = :telefono AND m.tipo = :tipo AND m.fecha BETWEEN :desde AND :hasta")
+    BigDecimal sumarPorTipo(@Param("telefono") String telefono,
+                            @Param("tipo") TipoMovimiento tipo,
+                            @Param("desde") LocalDate desde,
+                            @Param("hasta") LocalDate hasta);
+
+    /** Total gastado por categoría (de mayor a menor). Cada fila es: [categoria, total]. */
+    @Query("SELECT m.categoria, SUM(m.monto) FROM Movimiento m "
+            + "WHERE m.telefono = :telefono AND m.tipo = :tipo AND m.fecha BETWEEN :desde AND :hasta "
+            + "GROUP BY m.categoria ORDER BY SUM(m.monto) DESC")
+    List<Object[]> sumarPorCategoria(@Param("telefono") String telefono,
+                                     @Param("tipo") TipoMovimiento tipo,
+                                     @Param("desde") LocalDate desde,
+                                     @Param("hasta") LocalDate hasta);
+
+    /** Categorías que esta persona ya ha usado (para reutilizarlas y no duplicarlas). */
+    @Query("SELECT DISTINCT m.categoria FROM Movimiento m "
+            + "WHERE m.telefono = :telefono AND m.categoria IS NOT NULL")
+    List<String> listarCategorias(@Param("telefono") String telefono);
+
+    /** Último movimiento registrado (sirve para deshacer un error). */
+    Optional<Movimiento> findFirstByTelefonoOrderByCreadoEnDesc(String telefono);
+}
