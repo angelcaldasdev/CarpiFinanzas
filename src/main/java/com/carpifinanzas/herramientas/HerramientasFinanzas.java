@@ -13,6 +13,7 @@ import java.util.Optional;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 /**
@@ -20,8 +21,8 @@ import org.springframework.stereotype.Component;
  * cuando el usuario dice "compré pan por 2 soles", la IA decide llamar a registrarGasto
  * con los datos ya extraídos (monto, descripción y categoría).
  *
- * El teléfono del usuario llega en el ToolContext (no lo decide la IA, así nadie
- * puede ver los datos de otra persona).
+ * El identificador del usuario (en Telegram es "tg-" + su ID) llega en el ToolContext:
+ * no lo decide la IA, así nadie puede ver los datos de otra persona.
  */
 @Component
 public class HerramientasFinanzas {
@@ -109,6 +110,34 @@ public class HerramientasFinanzas {
             }
         }
         return resumen.toString();
+    }
+
+    @Tool(description = "Lista los últimos movimientos (gastos e ingresos) registrados por el usuario, del más reciente al más antiguo.")
+    public String listarUltimosMovimientos(
+            @ToolParam(description = "Cuántos movimientos mostrar (por defecto 10, máximo 30)", required = false) Integer cantidad,
+            ToolContext contexto) {
+
+        String telefono = obtenerTelefono(contexto);
+        int limite = (cantidad == null || cantidad < 1) ? 10 : Math.min(cantidad, 30);
+
+        List<Movimiento> movimientos = repositorio.findByTelefonoOrderByCreadoEnDesc(telefono, PageRequest.of(0, limite));
+        if (movimientos.isEmpty()) {
+            return "Aún no hay movimientos registrados.";
+        }
+
+        StringBuilder lista = new StringBuilder();
+        for (Movimiento movimiento : movimientos) {
+            lista.append(movimiento.getFecha()).append(" | ")
+                 .append(movimiento.getTipo()).append(" | ")
+                 .append(soles(movimiento.getMonto())).append(" | ")
+                 .append(movimiento.getDescripcion());
+            if (movimiento.getCategoria() != null) {
+                lista.append(" | ").append(movimiento.getCategoria());
+            }
+            lista.append("\n");
+        }
+        lista.append("Saldo actual: ").append(soles(calcularSaldo(telefono)));
+        return lista.toString();
     }
 
     @Tool(description = "Lista las categorías de gasto que el usuario ya ha usado. Llámala ANTES de registrar un gasto para reutilizar una categoría existente.")
