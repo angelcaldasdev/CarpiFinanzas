@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -36,4 +37,10 @@ public interface MovimientoRepositorio extends JpaRepository<Movimiento, Long> {
 
     /** Último movimiento registrado (sirve para deshacer un error). */
     Optional<Movimiento> findFirstByTelefonoOrderByCreadoEnDesc(String telefono);
+
+    /**
+     * Últimos movimientos de una persona, del más reciente al más antiguo.
+     * El parámetro Pageable limita cuántos se traen (ej. PageRequest.of(0, 10) = los 10 últimos).
+     */
+    List<Movimiento> findByTelefonoOrderByCreadoEnDesc(String telefono, Pageable paginacion);
 }
