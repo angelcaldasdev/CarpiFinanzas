@@ -1,0 +1,7 @@
+target/
+datos/
+config/
+.git/
+nbproject/
+nbactions.xml
+*.log
