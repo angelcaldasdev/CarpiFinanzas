@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -11,8 +12,14 @@ import org.springframework.stereotype.Component;
 /**
  * Pregunta a Telegram, una y otra vez, si hay mensajes nuevos ("long polling").
  * Así no necesitas ngrok ni una dirección pública.
+ *
+ * Esta clase se puede apagar con la propiedad carpi.telegram-activo=false.
+ * - En Render la propiedad NO existe: matchIfMissing = true hace que el bot SÍ escuche.
+ * - En tu PC la defines en false (en config/application.properties): así puedes probar el
+ *   dashboard sin que dos copias del bot usen el mismo token (Telegram respondería error 409).
  */
 @Component
+@ConditionalOnProperty(name = "carpi.telegram-activo", havingValue = "true", matchIfMissing = true)
 public class TelegramReceptor {
 
     private static final Logger log = LoggerFactory.getLogger(TelegramReceptor.class);
