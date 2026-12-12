@@ -46,7 +46,7 @@ public final class DatosDemo {
 
         // Ingresos
         movimientos.add(ingreso("1200.00", "Saldo inicial", hoy.minusDays(DIAS_DE_HISTORIA)));
-        movimientos.add(ingreso("1800.00", "Sueldo", hoy.minusDays(30)));
+        movimientos.add(ingreso("1800.00", "Sueldo", hoy.minusDays(20)));
         movimientos.add(ingreso("400.00", "Trabajo freelance", hoy.minusDays(10)));
 
         // Gastos fijos del mes
