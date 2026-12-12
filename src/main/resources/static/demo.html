@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarpiFinanzas · Dashboard demo</title>
+  <meta name="description" content="Dashboard interactivo de CarpiFinanzas, un chatbot de finanzas personales hecho con Java, Spring Boot y Spring AI. Datos ficticios.">
+
+  <!-- Vista previa al compartir el enlace (LinkedIn, WhatsApp...). Más adelante se agrega og:image con el logo. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CarpiFinanzas · Dashboard demo">
+  <meta property="og:description" content="Chatbot de finanzas personales con IA: registra gastos por texto o voz y los muestra en un panel interactivo.">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦫%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <span class="marca-icono" aria-hidden="true">🦫</span>
+      <div>
+        <h1>CarpiFinanzas</h1>
+        <p class="subtitulo">Panel de gastos personales</p>
+      </div>
+    </div>
+    <div class="cabecera-derecha">
+      <span class="insignia">Demo · datos ficticios</span>
+      <div class="periodos" role="group" aria-label="Periodo a mostrar">
+        <button class="periodo" type="button" data-periodo="semana" aria-pressed="false">7 días</button>
+        <button class="periodo activo" type="button" data-periodo="mes" aria-pressed="true">30 días</button>
+        <button class="periodo" type="button" data-periodo="todo" aria-pressed="false">Todo</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p id="estado" class="estado" role="status" aria-live="polite"></p>
+
+    <section class="tarjetas" aria-label="Resumen">
+      <article class="tarjeta tarjeta-saldo">
+        <h2>Saldo actual</h2>
+        <p class="valor" id="valorSaldo">—</p>
+        <p class="detalle">Todo lo que tienes disponible</p>
+      </article>
+      <article class="tarjeta">
+        <h2>Ingresos</h2>
+        <p class="valor positivo" id="valorIngresos">—</p>
+        <p class="detalle" id="detallePeriodo"></p>
+      </article>
+      <article class="tarjeta">
+        <h2>Gastos</h2>
+        <p class="valor negativo" id="valorGastos">—</p>
+        <p class="detalle" id="detalleBalance"></p>
+      </article>
+      <article class="tarjeta tarjeta-hormiga">
+        <h2>🐜 Gastos hormiga</h2>
+        <p class="valor" id="valorHormiga">—</p>
+        <p class="detalle" id="detalleHormiga"></p>
+      </article>
+    </section>
+
+    <section class="graficos">
+      <article class="panel">
+        <h2>Gastos por categoría</h2>
+        <p class="ayuda">Haz clic en una categoría para filtrar los movimientos</p>
+        <div class="dona-contenedor">
+          <div class="dona">
+            <canvas id="graficoCategorias" role="img" aria-label="Gráfico de dona con los gastos por categoría"></canvas>
+          </div>
+          <ul id="leyendaCategorias" class="leyenda"></ul>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Gastos por día</h2>
+        <p class="ayuda">Haz clic en una barra para ver los movimientos de ese día</p>
+        <div class="barras">
+          <canvas id="graficoDias" role="img" aria-label="Gráfico de barras con los gastos de cada día"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="movimientos-cabecera">
+        <h2 id="tituloMovimientos">Últimos movimientos</h2>
+        <button id="botonQuitarFiltro" class="chip" type="button" hidden>✕ Quitar filtro</button>
+      </div>
+      <ul id="listaMovimientos" class="movimientos"></ul>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Los datos de esta página son ficticios, generados para la demostración.</p>
+    <p>Hecho con Java · Spring Boot · Spring AI · Telegram · PostgreSQL ·
+      <a href="https://github.com/angelcaldasdev/CarpiFinanzas" target="_blank" rel="noopener">Código en GitHub</a></p>
+  </footer>
+
+  <!-- Chart.js (versión fija) para los gráficos, y luego nuestro script -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
