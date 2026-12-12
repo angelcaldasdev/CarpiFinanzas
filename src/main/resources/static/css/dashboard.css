@@ -175,3 +175,20 @@ main { max-width: 1100px; margin: 0 auto; padding: 20px 20px 32px; display: grid
 .pie { max-width: 1100px; margin: 0 auto; padding: 8px 20px 32px; text-align: center; font-size: 0.82rem; color: var(--texto-suave); }
 .pie a { color: var(--acento); }
 .pie p + p { margin-top: 4px; }
+
+/* ---------- Panel privado ---------- */
+.insignia-privada { background: var(--verde); color: #fff; }
+.btn-ocultar {
+  padding: 6px 12px; font-size: 0.82rem; cursor: pointer;
+  background: rgba(255, 255, 255, 0.12); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px;
+}
+.btn-ocultar:hover { background: rgba(255, 255, 255, 0.22); }
+.btn-ocultar:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+
+/* "Ocultar montos": desenfoca los números para tomar capturas y compartirlas sin exponer tus finanzas */
+body.ocultar-montos .valor,
+body.ocultar-montos .detalle,
+body.ocultar-montos .leyenda .monto,
+body.ocultar-montos .movimiento-monto,
+body.ocultar-montos canvas { filter: blur(7px); }
