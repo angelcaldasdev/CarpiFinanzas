@@ -15,5 +15,7 @@ public class ConfiguracionWeb implements WebMvcConfigurer {
     public void addViewControllers(ViewControllerRegistry registro) {
         registro.addViewController("/").setViewName("forward:/demo.html");
         registro.addViewController("/demo").setViewName("forward:/demo.html");
+        registro.addViewController("/panel").setViewName("forward:/panel.html");
+        
     }
 }
