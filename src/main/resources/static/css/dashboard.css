@@ -1,36 +1,41 @@
-/* ===== Dashboard de CarpiFinanzas ===== */
+/* ===== Dashboard de CarpiFinanzas · tema corporativo =====
+ * Paleta tomada del logo: azul marino, dorado y verde.
+ * Cambiando las variables de :root cambia todo el diseño. */
 
-/* Colores del tema. Cambiando estas variables cambia todo el diseño. */
 :root {
-  --fondo: #f4f1ea;
+  --marino: #1f3a66;
+  --marino-oscuro: #152a4d;
+  --dorado: #e8a933;
+  --verde: #2bb57f;
+
+  --fondo: #f3f5f9;
   --panel: #ffffff;
-  --texto: #1f2a24;
-  --texto-suave: #5b665f;
-  --borde: #e3ded2;
-  --acento: #2e7d32;
-  --acento-fondo: #e6f2e7;
-  --positivo: #2e7d32;
-  --negativo: #c0392b;
-  --hormiga: #b26a00;
-  --hormiga-fondo: #fff4dc;
-  --sombra: 0 1px 3px rgba(31, 42, 36, 0.08);
-  --radio: 14px;
+  --texto: #16233b;
+  --texto-suave: #64718a;
+  --borde: #e2e7ef;
+  --acento: #1f3a66;
+  --acento-fondo: #e8eef8;
+  --positivo: #17996a;
+  --negativo: #d14343;
+  --hormiga: #a86a00;
+  --hormiga-fondo: #fdf3dc;
+  --sombra: 0 1px 2px rgba(22, 35, 59, 0.06), 0 4px 14px rgba(22, 35, 59, 0.04);
+  --radio: 16px;
 }
 
-/* Modo oscuro automático, según la configuración del dispositivo */
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #101412;
-    --panel: #1a201d;
-    --texto: #e8efe9;
-    --texto-suave: #9aa8a0;
-    --borde: #2a332e;
-    --acento: #66bb6a;
-    --acento-fondo: #1f3323;
-    --positivo: #66bb6a;
-    --negativo: #ef7b6b;
-    --hormiga: #ffc15a;
-    --hormiga-fondo: #3a2e14;
+    --fondo: #0d1626;
+    --panel: #152238;
+    --texto: #e9eef7;
+    --texto-suave: #9aa8c0;
+    --borde: #24344f;
+    --acento: #6f9be0;
+    --acento-fondo: #1c2f4d;
+    --positivo: #3ed49b;
+    --negativo: #ff7b7b;
+    --hormiga: #f2bf5a;
+    --hormiga-fondo: #33290f;
     --sombra: none;
   }
 }
@@ -41,92 +46,89 @@ body {
   margin: 0;
   background: var(--fondo);
   color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, p { margin: 0; }
 button { font: inherit; color: inherit; }
 
-/* ---------- Cabecera ---------- */
+/* ---------- Cabecera (banda azul marino con el logo) ---------- */
 .cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 20px 8px;
+  background: linear-gradient(135deg, var(--marino-oscuro), var(--marino));
+  border-bottom: 3px solid var(--dorado);
+  color: #fff;
 }
-.marca { display: flex; align-items: center; gap: 12px; }
-.marca-icono {
-  display: grid; place-items: center;
-  width: 48px; height: 48px;
-  font-size: 28px;
-  background: var(--acento-fondo);
-  border-radius: 14px;
+.cabecera-interior {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 16px; max-width: 1100px; margin: 0 auto; padding: 16px 20px;
 }
-.marca h1 { font-size: 1.4rem; }
-.subtitulo { color: var(--texto-suave); font-size: 0.9rem; }
+.marca { display: flex; align-items: center; gap: 14px; }
+.marca-logo {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+.marca h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+.subtitulo { color: rgba(255, 255, 255, 0.72); font-size: 0.85rem; }
 
 .cabecera-derecha { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .insignia {
-  padding: 4px 10px;
-  font-size: 0.78rem; font-weight: 600;
-  color: var(--hormiga);
-  background: var(--hormiga-fondo);
-  border-radius: 999px;
+  padding: 5px 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--marino-oscuro); background: var(--dorado); border-radius: 999px;
 }
 
-/* Botones de periodo (7 días / 30 días / Todo) */
 .periodos {
-  display: inline-flex;
-  padding: 3px;
-  background: var(--panel);
-  border: 1px solid var(--borde);
+  display: inline-flex; padding: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
 }
 .periodo {
-  padding: 6px 14px;
-  background: transparent;
-  border: 0; border-radius: 999px;
-  color: var(--texto-suave);
-  cursor: pointer;
+  padding: 6px 14px; background: transparent; border: 0; border-radius: 999px;
+  color: rgba(255, 255, 255, 0.8); cursor: pointer; font-size: 0.88rem;
 }
-.periodo.activo { background: var(--acento); color: #fff; font-weight: 600; }
+.periodo:hover { color: #fff; }
+.periodo.activo { background: #fff; color: var(--marino); font-weight: 600; }
 .periodo:focus-visible, .leyenda button:focus-visible, .chip:focus-visible {
-  outline: 2px solid var(--acento); outline-offset: 2px;
+  outline: 2px solid var(--dorado); outline-offset: 2px;
 }
 
 /* ---------- Contenido ---------- */
-main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 32px; display: grid; gap: 16px; }
-
+main { max-width: 1100px; margin: 0 auto; padding: 20px 20px 32px; display: grid; gap: 16px; }
 .estado { min-height: 1.4em; color: var(--texto-suave); font-size: 0.9rem; }
 
-.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .tarjeta, .panel {
-  background: var(--panel);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
-  padding: 16px 18px;
+  background: var(--panel); border: 1px solid var(--borde);
+  border-radius: var(--radio); box-shadow: var(--sombra); padding: 18px 20px;
 }
-.tarjeta h2 { font-size: 0.85rem; font-weight: 600; color: var(--texto-suave); }
-.valor { margin-top: 6px; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tarjeta h2 {
+  font-size: 0.78rem; font-weight: 600; color: var(--texto-suave);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.valor { margin-top: 8px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .valor.positivo { color: var(--positivo); }
 .valor.negativo { color: var(--negativo); }
 .detalle { margin-top: 4px; font-size: 0.82rem; color: var(--texto-suave); }
-.tarjeta-saldo { background: var(--acento); border-color: var(--acento); color: #fff; }
-.tarjeta-saldo h2, .tarjeta-saldo .detalle { color: rgba(255, 255, 255, 0.85); }
+
+.tarjeta-saldo {
+  background: linear-gradient(135deg, var(--marino), var(--marino-oscuro));
+  border-color: transparent; color: #fff; position: relative; overflow: hidden;
+}
+.tarjeta-saldo::after {
+  content: ""; position: absolute; right: -28px; top: -28px; width: 110px; height: 110px;
+  border-radius: 50%; background: var(--dorado); opacity: 0.18;
+}
+.tarjeta-saldo h2, .tarjeta-saldo .detalle { color: rgba(255, 255, 255, 0.75); }
 .tarjeta-hormiga { background: var(--hormiga-fondo); border-color: transparent; }
-.tarjeta-hormiga .valor { color: var(--hormiga); }
+.tarjeta-hormiga .valor, .tarjeta-hormiga h2 { color: var(--hormiga); }
 
 .graficos { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 900px) { .graficos { grid-template-columns: 1fr 1fr; } }
 
-.panel h2 { font-size: 1rem; }
-.ayuda { margin: 2px 0 12px; font-size: 0.8rem; color: var(--texto-suave); }
+.panel h2 { font-size: 1rem; font-weight: 700; }
+.ayuda { margin: 2px 0 14px; font-size: 0.8rem; color: var(--texto-suave); }
 
 /* ---------- Dona y leyenda ---------- */
 .dona-contenedor { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center; }
@@ -137,13 +139,12 @@ main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 32px; display: grid;
 .leyenda { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .leyenda button {
   display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px;
-  width: 100%; padding: 6px 8px;
-  background: transparent; border: 1px solid transparent; border-radius: 8px;
-  text-align: left; cursor: pointer;
+  width: 100%; padding: 7px 9px; background: transparent;
+  border: 1px solid transparent; border-radius: 10px; text-align: left; cursor: pointer;
 }
 .leyenda button:hover { background: var(--fondo); }
 .leyenda button.seleccionada { border-color: var(--acento); background: var(--acento-fondo); }
-.punto { width: 12px; height: 12px; border-radius: 50%; }
+.punto { width: 12px; height: 12px; border-radius: 4px; }
 .leyenda .nombre { font-size: 0.85rem; }
 .leyenda .monto { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--texto-suave); }
 
@@ -156,12 +157,12 @@ main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 32px; display: grid;
 }
 .movimientos { margin: 0; padding: 0; list-style: none; max-height: 420px; overflow-y: auto; }
 .movimiento {
-  display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px;
-  padding: 10px 4px; border-top: 1px solid var(--borde);
+  display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px;
+  padding: 11px 4px; border-top: 1px solid var(--borde);
 }
 .movimiento:first-child { border-top: 0; }
-.movimiento-icono { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; }
-.movimiento-icono.ingreso { background: var(--acento-fondo); }
+.movimiento-icono { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; font-size: 1rem; }
+.movimiento-icono.ingreso { background: rgba(43, 181, 127, 0.15); }
 .movimiento-icono.gasto { background: var(--hormiga-fondo); }
 .movimiento-texto strong { display: block; font-size: 0.92rem; font-weight: 600; }
 .movimiento-texto small { color: var(--texto-suave); font-size: 0.78rem; }
