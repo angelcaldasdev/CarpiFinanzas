@@ -9,11 +9,11 @@
 const URL_API = '/api/demo/resumen';
 const MOVIMIENTOS_SIN_FILTRO = 8;
 const COLORES_CATEGORIAS = [
-  '#2e7d32', '#f9a825', '#c0562b', '#1e88e5', '#8e24aa',
-  '#00897b', '#d81b60', '#6d4c41', '#546e7a', '#7cb342'
+  '#1f3a66', '#e8a933', '#2bb57f', '#4f7fd1', '#c0562b',
+  '#7a5cc2', '#17a2b8', '#d1477a', '#8a96a8', '#9bbf3b'
 ];
-const COLOR_BARRAS = '#2e7d32';
-const COLOR_BARRA_SELECCIONADA = '#f9a825';
+const COLOR_BARRAS = '#1f3a66';
+const COLOR_BARRA_SELECCIONADA = '#e8a933';
 
 const formatoSoles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
 
