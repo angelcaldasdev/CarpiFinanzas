@@ -1,12 +1,13 @@
-/* ===== Dashboard de CarpiFinanzas (modo demo) =====
- * 1) Pide el resumen a la API (/api/demo/resumen).
+/* ===== Dashboard de CarpiFinanzas (modo demo y panel privado) =====
+ * 1) Pide el resumen a la API (demo: /api/demo/resumen, panel: /api/panel/resumen).
  * 2) Dibuja las tarjetas, los dos gráficos y la lista de movimientos.
  * 3) Permite filtrar haciendo clic en una categoría o en una barra de día.
  */
 'use strict';
 
 // ---------- Configuración ----------
-const URL_API = '/api/demo/resumen';
+const URL_API = document.body.dataset.api || '/api/demo/resumen';
+const ES_PRIVADO = document.body.dataset.privado === 'true';
 const MOVIMIENTOS_SIN_FILTRO = 8;
 const COLORES_CATEGORIAS = [
   '#1f3a66', '#e8a933', '#2bb57f', '#4f7fd1', '#c0562b',
@@ -61,6 +62,16 @@ function mostrarEstado(mensaje) {
 
 // ---------- Carga de datos ----------
 
+/** En el panel privado, el token llega en el enlace (?t=...). Lo guardamos y lo quitamos de la barra de direcciones. */
+function obtenerToken() {
+  const enEnlace = new URLSearchParams(location.search).get('t');
+  if (enEnlace) {
+    sessionStorage.setItem('carpiToken', enEnlace);
+    history.replaceState(null, '', location.pathname);
+  }
+  return sessionStorage.getItem('carpiToken');
+}
+
 async function cargarResumen() {
   mostrarEstado('Cargando datos…');
   // El plan gratuito de Render duerme el servidor: la primera visita puede tardar
@@ -69,7 +80,22 @@ async function cargarResumen() {
   }, 4000);
 
   try {
-    const respuesta = await fetch(`${URL_API}?periodo=${periodoActual}`);
+    const opciones = {};
+    if (ES_PRIVADO) {
+      const token = obtenerToken();
+      if (!token) {
+        mostrarEstado('Para ver tu panel, escríbele /panel al bot de Telegram 🦫');
+        return;
+      }
+      opciones.headers = { Authorization: 'Bearer ' + token };
+    }
+
+    const respuesta = await fetch(`${URL_API}?periodo=${periodoActual}`, opciones);
+    if (respuesta.status === 401) {
+      sessionStorage.removeItem('carpiToken');
+      mostrarEstado('Tu enlace venció o no es válido. Escríbele /panel al bot para recibir uno nuevo 🦫');
+      return;
+    }
     if (!respuesta.ok) throw new Error('Respuesta HTTP ' + respuesta.status);
     resumen = await respuesta.json();
     filtroCategoria = null;
@@ -306,6 +332,16 @@ document.querySelectorAll('.periodo').forEach(boton => {
 });
 
 obtener('botonQuitarFiltro').addEventListener('click', quitarFiltros);
+
+// Botón "Ocultar montos" (solo existe en el panel privado)
+const botonOcultar = obtener('botonOcultar');
+if (botonOcultar) {
+  botonOcultar.addEventListener('click', () => {
+    const oculto = document.body.classList.toggle('ocultar-montos');
+    botonOcultar.textContent = oculto ? '👁 Mostrar montos' : '🙈 Ocultar montos';
+    botonOcultar.setAttribute('aria-pressed', String(oculto));
+  });
+}
 
 // Arranque
 cargarResumen();
