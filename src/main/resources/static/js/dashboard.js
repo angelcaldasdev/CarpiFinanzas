@@ -343,5 +343,30 @@ if (botonOcultar) {
   });
 }
 
+// ---------- Actualización en vivo (solo panel privado) ----------
+// Cada pocos segundos se consulta la API en silencio; si hay datos nuevos, se redibuja todo.
+// Así, cuando registras un gasto en Telegram, el panel se actualiza solo.
+const INTERVALO_REFRESCO_MS = 4000;
+
+async function refrescarEnSegundoPlano() {
+  if (!ES_PRIVADO || document.hidden || !resumen) return;
+  const token = sessionStorage.getItem('carpiToken');
+  if (!token) return;
+  try {
+    const respuesta = await fetch(`${URL_API}?periodo=${periodoActual}`, {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!respuesta.ok) return;
+    const nuevo = await respuesta.json();
+    if (JSON.stringify(nuevo) === JSON.stringify(resumen)) return; // sin cambios
+    resumen = nuevo;
+    dibujarTodo(true); // los filtros elegidos se mantienen
+  } catch (error) {
+    // Sin conexión un momento: se reintenta en el siguiente ciclo
+  }
+}
+
+if (ES_PRIVADO) setInterval(refrescarEnSegundoPlano, INTERVALO_REFRESCO_MS);
+
 // Arranque
 cargarResumen();

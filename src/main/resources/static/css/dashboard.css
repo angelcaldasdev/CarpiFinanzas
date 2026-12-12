@@ -192,3 +192,15 @@ body.ocultar-montos .detalle,
 body.ocultar-montos .leyenda .monto,
 body.ocultar-montos .movimiento-monto,
 body.ocultar-montos canvas { filter: blur(7px); }
+
+/* ---------- Indicador "En vivo" ---------- */
+.en-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: #fff; }
+.en-vivo::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--verde);
+  animation: latido 1.6s ease-in-out infinite;
+}
+@keyframes latido {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(43, 181, 127, 0.6); }
+  50% { box-shadow: 0 0 0 6px rgba(43, 181, 127, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .en-vivo::before { animation: none; } }
