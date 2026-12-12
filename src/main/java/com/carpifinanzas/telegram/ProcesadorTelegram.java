@@ -1,9 +1,12 @@
 package com.carpifinanzas.telegram;
 
 import com.carpifinanzas.dashboard.PanelTokenServicio;
+import com.carpifinanzas.repositorio.MovimientoRepositorio;
 import com.carpifinanzas.servicio.AsistenteFinanzas;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionModel;
@@ -14,6 +17,10 @@ import org.springframework.stereotype.Service;
 /**
  * Decide qué hacer con cada mensaje de Telegram: texto, nota de voz o foto.
  * Se procesa uno a uno y en orden (así "tengo 500" siempre se registra antes que "gasté 5").
+ *
+ * Comandos que entiende sin pasar por la IA (con o sin "/"):
+ *  - panel      -> enlace temporal a tu dashboard
+ *  - reiniciar  -> borra todos tus movimientos (pide confirmar escribiendo CONFIRMAR)
  */
 @Service
 public class ProcesadorTelegram {
@@ -24,17 +31,23 @@ public class ProcesadorTelegram {
     private final TelegramCliente telegram;
     private final OpenAiAudioTranscriptionModel modeloTranscripcion;
     private final PanelTokenServicio panel;
+    private final MovimientoRepositorio repositorio;
     private final List<String> usuariosPermitidos;
+
+    /** Personas que pidieron "reiniciar" y todavía deben confirmar. */
+    private final Set<String> reinicioPendiente = ConcurrentHashMap.newKeySet();
 
     public ProcesadorTelegram(AsistenteFinanzas asistente,
                               TelegramCliente telegram,
                               OpenAiAudioTranscriptionModel modeloTranscripcion,
                               PanelTokenServicio panel,
+                              MovimientoRepositorio repositorio,
                               @Value("${carpi.telegram-usuarios-permitidos}") List<String> usuariosPermitidos) {
         this.asistente = asistente;
         this.telegram = telegram;
         this.modeloTranscripcion = modeloTranscripcion;
         this.panel = panel;
+        this.repositorio = repositorio;
         this.usuariosPermitidos = usuariosPermitidos;
     }
 
@@ -50,11 +63,11 @@ public class ProcesadorTelegram {
         String usuarioId = mensaje.path("from").path("id").asText();
         log.info("Mensaje recibido del usuario de Telegram {}", usuarioId);
 
-        // Filtro de seguridad: solo los usuarios autorizados pueden usar el bot
+        // Filtro de seguridad: solo los usuarios autorizados pueden usar el bot (beta por invitación)
         if (!usuariosPermitidos.contains(usuarioId)) {
             log.warn("Usuario no autorizado: {}", usuarioId);
-            telegram.enviarTexto(chatId, "Aún no estás autorizado 🦫 Tu ID de Telegram es " + usuarioId
-                    + ". Agrégalo en carpi.telegram-usuarios-permitidos (config/application.properties) y reinicia la app.");
+            telegram.enviarTexto(chatId, "CarpiFinanzas está en beta privada 🦫 Si quieres probarlo, "
+                    + "escríbele a Angel y pásale este número para que te dé acceso: " + usuarioId);
             return;
         }
 
@@ -65,17 +78,39 @@ public class ProcesadorTelegram {
             String respuesta;
             if (mensaje.has("text")) {
                 String texto = mensaje.path("text").asText();
+                // Para comparar comandos: sin "/", sin espacios, en minúscula
+                String comando = texto.trim().toLowerCase().replace("/", "");
 
-                // /panel no pasa por la IA ni se escribe en los logs: el enlace es privado
-                if (texto.equals("/panel")) {
+                // "panel": no pasa por la IA ni se escribe en los logs (el enlace es privado)
+                if (comando.equals("panel") || comando.startsWith("panel@")) {
+                    reinicioPendiente.remove(claveUsuario);
                     enviarEnlacePanel(chatId, claveUsuario);
                     return;
                 }
 
-                respuesta = texto.equals("/start")
+                // "reiniciar": primero pide confirmación
+                if (comando.equals("reiniciar") || comando.startsWith("reiniciar@") || comando.equals("borrar todo")) {
+                    reinicioPendiente.add(claveUsuario);
+                    telegram.enviarTexto(chatId, "⚠️ Vas a borrar TODOS tus movimientos (ingresos y gastos). "
+                            + "No se puede deshacer.\nSi estás seguro, escribe: CONFIRMAR\n"
+                            + "(Cualquier otro mensaje cancela.)");
+                    return;
+                }
+
+                // "confirmar": solo cuenta si es el mensaje inmediatamente posterior a "reiniciar"
+                if (comando.equals("confirmar") && reinicioPendiente.remove(claveUsuario)) {
+                    int borrados = repositorio.borrarTodo(claveUsuario);
+                    log.info("El usuario {} reinició su registro ({} movimientos borrados)", claveUsuario, borrados);
+                    telegram.enviarTexto(chatId, "Listo 🦫 Borré " + borrados
+                            + " movimientos. Empezamos desde cero: cuéntame tu primer ingreso o gasto.");
+                    return;
+                }
+                reinicioPendiente.remove(claveUsuario); // cualquier otro mensaje cancela el reinicio
+
+                respuesta = comando.equals("start")
                         ? "¡Hola! Soy CarpiFinanzas 🦫 Cuéntame tus gastos e ingresos, por ejemplo: "
                           + "\"hoy compré pan por 2 soles\" o \"¿cuánto tengo ahora?\". También entiendo notas de voz. "
-                          + "Escribe /panel para ver tu dashboard."
+                          + "Escribe panel para ver tu dashboard."
                         : asistente.conversar(claveUsuario, texto, null, null);
             } else if (mensaje.has("voice")) {
                 respuesta = manejarVoz(claveUsuario, mensaje);
@@ -105,7 +140,7 @@ public class ProcesadorTelegram {
     private void enviarEnlacePanel(long chatId, String claveUsuario) {
         String enlace = panel.generarEnlace(claveUsuario);
         telegram.enviarTexto(chatId, "Aquí está tu panel 🦫📊\n" + enlace
-                + "\n\nEs personal: no lo compartas. Vence en 60 minutos; si caduca, escríbeme /panel otra vez.");
+                + "\n\nEs personal: no lo compartas. Vence en 60 minutos; si caduca, escríbeme panel otra vez.");
         log.info("Enlace del panel enviado al usuario {}", claveUsuario); // el enlace NO se registra
     }
 
