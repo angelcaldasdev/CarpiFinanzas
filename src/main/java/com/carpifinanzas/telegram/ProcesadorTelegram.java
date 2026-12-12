@@ -1,5 +1,6 @@
 package com.carpifinanzas.telegram;
 
+import com.carpifinanzas.dashboard.PanelTokenServicio;
 import com.carpifinanzas.servicio.AsistenteFinanzas;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
@@ -22,15 +23,18 @@ public class ProcesadorTelegram {
     private final AsistenteFinanzas asistente;
     private final TelegramCliente telegram;
     private final OpenAiAudioTranscriptionModel modeloTranscripcion;
+    private final PanelTokenServicio panel;
     private final List<String> usuariosPermitidos;
 
     public ProcesadorTelegram(AsistenteFinanzas asistente,
                               TelegramCliente telegram,
                               OpenAiAudioTranscriptionModel modeloTranscripcion,
+                              PanelTokenServicio panel,
                               @Value("${carpi.telegram-usuarios-permitidos}") List<String> usuariosPermitidos) {
         this.asistente = asistente;
         this.telegram = telegram;
         this.modeloTranscripcion = modeloTranscripcion;
+        this.panel = panel;
         this.usuariosPermitidos = usuariosPermitidos;
     }
 
@@ -61,9 +65,17 @@ public class ProcesadorTelegram {
             String respuesta;
             if (mensaje.has("text")) {
                 String texto = mensaje.path("text").asText();
+
+                // /panel no pasa por la IA ni se escribe en los logs: el enlace es privado
+                if (texto.equals("/panel")) {
+                    enviarEnlacePanel(chatId, claveUsuario);
+                    return;
+                }
+
                 respuesta = texto.equals("/start")
                         ? "¡Hola! Soy CarpiFinanzas 🦫 Cuéntame tus gastos e ingresos, por ejemplo: "
-                          + "\"hoy compré pan por 2 soles\" o \"¿cuánto tengo ahora?\". También entiendo notas de voz."
+                          + "\"hoy compré pan por 2 soles\" o \"¿cuánto tengo ahora?\". También entiendo notas de voz. "
+                          + "Escribe /panel para ver tu dashboard."
                         : asistente.conversar(claveUsuario, texto, null, null);
             } else if (mensaje.has("voice")) {
                 respuesta = manejarVoz(claveUsuario, mensaje);
@@ -87,6 +99,14 @@ public class ProcesadorTelegram {
                 log.error("Tampoco se pudo avisar al usuario: {}", errorAlAvisar.getMessage());
             }
         }
+    }
+
+    /** Le envía a la persona su enlace temporal al panel con sus datos reales. */
+    private void enviarEnlacePanel(long chatId, String claveUsuario) {
+        String enlace = panel.generarEnlace(claveUsuario);
+        telegram.enviarTexto(chatId, "Aquí está tu panel 🦫📊\n" + enlace
+                + "\n\nEs personal: no lo compartas. Vence en 60 minutos; si caduca, escríbeme /panel otra vez.");
+        log.info("Enlace del panel enviado al usuario {}", claveUsuario); // el enlace NO se registra
     }
 
     /** Nota de voz -> texto (Whisper en Groq) -> misma lógica que un mensaje escrito. */
