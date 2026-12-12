@@ -75,12 +75,12 @@ public class ResumenServicio {
                 .map(e -> new ResumenDTO.DiaTotal(e.getKey(), e.getValue()))
                 .toList();
 
-        // Los 10 movimientos más recientes del periodo
+        // Los 200 movimientos más recientes del periodo (el panel muestra 8 y, al filtrar, todos los que coincidan)
         List<ResumenDTO.MovimientoDTO> ultimos = delPeriodo.stream()
                 .sorted(Comparator.comparing(Movimiento::getFecha)
                         .thenComparing(Movimiento::getCreadoEn)
                         .reversed())
-                .limit(10)
+                .limit(200)
                 .map(m -> new ResumenDTO.MovimientoDTO(
                         m.getFecha(), m.getTipo().name(), m.getMonto(), m.getDescripcion(), m.getCategoria()))
                 .toList();
