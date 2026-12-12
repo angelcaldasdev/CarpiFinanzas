@@ -12,6 +12,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MovimientoRepositorio extends JpaRepository<Movimiento, Long> {
+    
+    /** Todos los movimientos de una persona (para armar el panel). */
+    List<Movimiento> findByTelefono(String telefono);
 
     /** Suma los montos de un tipo (INGRESO o GASTO) de una persona en un rango de fechas. Puede devolver null. */
     @Query("SELECT SUM(m.monto) FROM Movimiento m "
